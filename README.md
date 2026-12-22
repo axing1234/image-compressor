@@ -4,14 +4,15 @@
 
 ## [下载 v1.1.0](https://github.com/axing1234/image-compressor/releases/tag/v1.1.0)
 
-在发布页展开 **Assets**，按使用环境选择文件。私有仓库需要先登录有访问权限的 GitHub 账号。
+在发布页展开 **Assets**，按使用环境选择文件。
 
 | 版本 | 下载文件 | 使用方法 |
 | --- | --- | --- |
 | 网页版 | `image-compressor.html` | 保存到本地，用 Edge 或 Chrome 打开，无需安装。也可直接下载仓库中的 [index.html](./index.html)。 |
+| Windows 免安装版 | [ImageCompressor.exe](https://github.com/axing1234/image-compressor/releases/download/v1.1.0/ImageCompressor.exe) | 适用于 Windows 10/11 64 位。下载后双击运行，无需安装。 |
 | Windows 安装版 | `ImageCompressor-Setup-1.1.0-x64.exe` | 适用于 Windows 10/11 64 位。双击安装后从开始菜单启动，可在系统“已安装的应用”中卸载。 |
 
-桌面版需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。安装包未进行代码签名。GitHub 自动生成的 Source code 压缩包是仓库快照，Windows 用户请下载上方列出的安装包。
+桌面版需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。两个 EXE 均未进行代码签名。GitHub 自动生成的 Source code 压缩包是仓库快照，Windows 用户可按需选择免安装版或安装版。
 
 ## 快速开始
 
@@ -26,7 +27,7 @@
 
 “更多黑科技”右侧的 **开源地址** 可打开本仓库。点击 **检查更新** 会联网查询 GitHub 最新正式版，发现新版后可选择 **前往 GitHub 更新** 或 **暂不更新**，程序不会自动替换文件。
 
-版本查询使用匿名接口。仓库设为私有时，请登录 GitHub 后手动查看 [Releases](https://github.com/axing1234/image-compressor/releases)。未发布正式版、网络异常或 GitHub 限流时，也可稍后重试。
+版本查询使用匿名接口。也可手动查看 [Releases](https://github.com/axing1234/image-compressor/releases)。未发布正式版、网络异常或 GitHub 限流时，也可稍后重试。
 
 
 ## 如何选水印样式
