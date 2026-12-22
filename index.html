@@ -895,7 +895,21 @@
         #wmLive span {max-width:98%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#374151;font-size:13px}
         #wmCrop {width:100%;height:68px;object-fit:contain;background:#f8fafc;border-radius:6px}
         .thumb {cursor:pointer}
-        </style>
+        
+        .toolbar {height:auto;min-height:56px;flex-wrap:wrap;padding:10px 16px;gap:10px}
+        .toolbar-left .btn {white-space:nowrap;text-decoration:none;font-family:inherit}
+        .toolbar-right {flex-wrap:wrap;max-width:100%}
+        @media(max-width:1180px){.toolbar-left .btn {padding:0 9px}.toolbar-left{gap:6px}}
+        @media(max-width:1100px){.toolbar-left .btn {padding:0 6px;gap:4px;font-size:12px}}
+        #checkUpdates:disabled {cursor:wait;opacity:.7}
+        #releaseDialog {margin:auto;border:0;border-radius:16px;padding:24px;color:var(--text);width:min(420px,94vw);box-shadow:var(--shadow-lg)}
+        #releaseDialog::backdrop {background:#0f172a66}
+        #releaseTitle {font-size:18px}
+        #releaseMessage {margin:12px 0 20px;line-height:1.75;color:var(--text-secondary);font-size:14px}
+        #releaseDialog footer {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+        #releaseDialog a {text-decoration:none}
+        #releaseGo[hidden] {display:none}
+</style>
 </head>
 <body>
     <div class="app">
@@ -1139,6 +1153,12 @@
                         </button>
                         <button class="btn" id="blackTechBtn">
                             <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.8 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>更多黑科技
+                        </button>
+                        <a class="btn" id="repoLink" href="https://github.com/axing1234/image-compressor" target="_blank" rel="noopener noreferrer" title="https://github.com/axing1234/image-compressor">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>开源地址
+                        </a>
+                        <button class="btn" id="checkUpdates">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg><span>检查更新</span>
                         </button>
                     </div>
                     <div class="toolbar-right">
@@ -1917,6 +1937,83 @@
 
         // 初始化
         renderTable();
+    </script>
+
+    <dialog id="releaseDialog" aria-labelledby="releaseTitle" aria-describedby="releaseMessage">
+        <h2 id="releaseTitle"></h2>
+        <p id="releaseMessage"></p>
+        <footer>
+            <button class="btn" id="releaseCancel" autofocus>关闭</button>
+            <a class="btn btn-primary" id="releaseGo" href="https://github.com/axing1234/image-compressor/releases/latest" target="_blank" rel="noopener noreferrer">前往 GitHub 更新</a>
+        </footer>
+    </dialog>
+
+    <script>
+    (() => {
+        const version='1.1.0';
+        const endpoint='https://api.github.com/repos/axing1234/image-compressor/releases/latest';
+        const byId=id=>document.getElementById(id);
+        const button=byId('checkUpdates'), dialog=byId('releaseDialog');
+        const label=button.querySelector('span');
+        button.title='当前版本 v'+version;
+        document.querySelector('.brand-sub').textContent='本地批量处理 · v'+version;
+        byId('releaseCancel').onclick=()=>dialog.close();
+        for(const link of [byId('repoLink'),byId('releaseGo')]) {
+            link.onclick=event=>{
+                event.preventDefault();
+                window.open(link.href,'_blank','noopener,noreferrer');
+                if(dialog.open) dialog.close();
+            };
+        }
+        function show(title,message,newer=false) {
+            byId('releaseTitle').textContent=title;
+            byId('releaseMessage').textContent=message;
+            byId('releaseGo').hidden=!newer;
+            byId('releaseCancel').textContent=newer?'暂不更新':'关闭';
+            dialog.showModal();
+        }
+        function parse(tag) {
+            const m=/^v?(\d{1,9})\.(\d{1,9})(?:\.(\d{1,9}))?(?:\.(\d{1,9}))?(?:\+[\w.-]+)?$/i.exec(String(tag).trim());
+            return m && m.slice(1).map(n=>Number(n||0));
+        }
+        button.onclick=async()=>{
+            if(button.disabled) return;
+            button.disabled=true;
+            label.textContent='检查中…';
+            const controller=new AbortController();
+            const timer=setTimeout(()=>controller.abort(),12000);
+            try {
+                const response=await fetch(endpoint,{signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+                if(response.status===404) {
+                    show('未找到公开正式版','仓库可能是私有的，或还没有发布正式版。可通过“开源地址”访问仓库，查看 Releases。');
+                    return;
+                }
+                if([403,429].includes(response.status)){
+                    show('GitHub 暂时限制访问','请求可能已达限额，请稍后重试，或点击“开源地址”手动查看 Releases。');
+                    return;
+                }
+                if(!response.ok) throw Error('http');
+                const release=await response.json();
+                const remote=parse(release.tag_name),local=parse(version);
+                if(!remote || release.draft || release.prerelease) {
+                    show('无法比较版本','请在 GitHub Releases 中确认正式版标签，建议使用 v1.2.0 这样的格式。');
+                    return;
+                }
+                const i=remote.findIndex((n,index)=>n!==local[index]);
+                if(i!==-1 && remote[i]>local[i]) {
+                    show('发现新版本 '+release.tag_name,'当前版本为 v'+version+'。是否前往 GitHub 查看更新说明并下载新版？现有文件不会被自动替换。',true);
+                } else {
+                    show('无需更新','当前版本为 v'+version+'，GitHub 最新正式版为 '+release.tag_name+'。');
+                }
+            } catch(error) {
+                show(controller.signal.aborted?'检查更新超时':'检查更新失败','暂时无法读取 GitHub 版本信息，请检查网络后重试。仍可继续离线处理图片。');
+            } finally {
+                clearTimeout(timer);
+                button.disabled=false;
+                label.textContent='检查更新';
+            }
+        };
+    })();
     </script>
 </body>
 </html>
